@@ -1,3 +1,9 @@
+# 现代牧业 ESG 信息化管理系统（演示环境）
+
+网址：https://super-maleo.github.io/modern-dairy-esg/
+
+发布：`SITE_BASE=/modern-dairy-esg/ npm run build:site`，把 `dist-site/` 推送到 `gh-pages` 分支。
+
 # 现代牧业 ESG 管理系统 · 演示环境（前端高保真 Demo）
 
 全部为模拟数据，仅用于竞争性谈判产品演示。
