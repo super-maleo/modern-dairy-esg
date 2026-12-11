@@ -1,0 +1,30 @@
+{
+  "name": "modern-dairy-esg-demo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:site": "MULTI=1 VITE_SITE=1 vite build --outDir dist-site && node scripts/post-site.cjs",
+    "serve:site": "node scripts/serve.cjs dist-site 8080"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "echarts": "^6.1.0",
+    "element-plus": "^2.14.9",
+    "jszip": "^3.10.2",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
