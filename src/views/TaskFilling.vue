@@ -86,9 +86,16 @@
     <el-dialog v-model="evidDlg" :title="'佐证材料 · ' + (evRow && (evRow.name || evRow.item))" width="560px">
       <el-upload v-if="editable" :auto-upload="false" multiple :file-list="evRow ? evRow.files : []" :on-change="onFiles" :on-remove="(f, l) => evRow.files = l" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png">
         <el-button type="primary" icon="Upload">上传附件（Word/Excel/PDF/图片）</el-button>
-        
       </el-upload>
       <div v-else class="muted">{{ evRow && evRow.files.length ? evRow.files.map(f => f.name).join('、') : '暂无附件' }}</div>
+      <div v-for="o in (evRow && evRow.ocr) || []" :key="o.file" class="ocr">
+        <div class="ocr-h"><b>凭证识别：{{ o.doc }}</b><span class="muted">{{ o.file }}</span><span class="pill" :class="o.conf < 0.9 ? 'warn' : ''">置信度 {{ (o.conf * 100).toFixed(0) }}%{{ o.conf < 0.9 ? '，待人工确认' : '' }}</span></div>
+        <table class="ocr-t"><tr v-for="f in o.fields" :key="f[0]"><td>{{ f[0] }}</td><td>{{ f[1] }}</td></tr></table>
+        <div class="ocr-f">
+          <template v-if="evRow.value == null"><span class="muted">识别用量 {{ fmtQ(o.qty) }} {{ evRow.unit }}，本期尚未填报</span><el-button v-if="editable" size="small" type="primary" @click="useOcr(o)">确认并回填</el-button></template>
+          <template v-else><span :class="ocrDev(o) > 1 ? 'bad' : 'good'">与填报值比对：{{ ocrDev(o) > 1 ? `偏差 ${ocrDev(o).toFixed(1)}%，请核对后填写说明` : '一致' }}</span><el-button v-if="editable && o.conf < 0.9 && !o.ok" size="small" @click="o.ok = true">人工确认</el-button><span v-if="o.ok" class="pill">已人工确认</span></template>
+        </div>
+      </div>
       <template #footer><el-button type="primary" @click="evidDlg = false">完成</el-button></template>
     </el-dialog>
 
@@ -206,7 +213,24 @@ function applyImport() {
 }
 function onEdit(r) { if (r.srcTag && !['手工填报', '批量导入', '手工修正'].includes(r.srcTag) && r.value !== r.autoVal) { r.note = r.note || `手工修正：系统取数 ${fmt(r.autoVal, r.prec)}`; r.srcTag = '手工修正' } else r.srcTag = r.srcTag || '手工填报' }
 const OK_EXT = /\.(pdf|docx?|xlsx?|jpe?g|png)$/i
-function onFiles(f, l) { if (!OK_EXT.test(f.name)) { ElMessage.warning(`不支持的文件类型：${f.name}（仅限 Word/Excel/PDF/图片）`); l.splice(l.indexOf(f), 1) } evRow.value.files = l.slice() }
+function onFiles(f, l) { if (!OK_EXT.test(f.name)) { ElMessage.warning(`不支持的文件类型：${f.name}（仅限 Word/Excel/PDF/图片）`); l.splice(l.indexOf(f), 1) } else recog(evRow.value, f.name); evRow.value.files = l.slice() }
+// 凭证识别：按采集项识别单据关键字段，与填报值交叉校核
+const fmtQ = v => fmt(v, v != null && Math.abs(v) < 100 ? 2 : 1)
+function recog(r, name) {
+  const qty = r.autoVal ?? r.last ?? r.value ?? 0, h = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), conf = /\.(jpg|png)$/i.test(name) ? 0.84 + (h % 8) / 100 : 0.93 + (h % 6) / 100
+  const per = carbon ? '2025-12-01 至 2025-12-31' : '2025 年 12 月', farm = (farms.find(x => x.id === store.role.orgId) || farms[0]).name
+  const D = {
+    elec: ['电费增值税专用发票', [['购买方', '现代牧业 ' + farm], ['户号', '1505-2287-' + String(h % 9000 + 1000)], ['计费期间', per], ['用电量', fmt(qty * 1000) + ' kWh'], ['价税合计', fmt(qty * 1000 * 0.586, 2) + ' 元']]],
+    meter: ['电表读数照片', [['表号', 'GK-' + (h % 900 + 100) + '（关口 1#）'], ['抄表时间', '2025-12-31 24:00'], ['倍率', '2000'], ['本期 − 上期示数', fmt(qty * 1000 / 2000, 1)], ['用电量', fmt(qty * 1000) + ' kWh']]],
+    diesel: ['柴油出库单（SRM）', [['出库单号', 'SRM-CK-202512-' + (h % 900 + 100)], ['领用单位', farm], ['期间', per], ['数量', fmtQ(qty) + ' 吨']]],
+    gas: ['天然气缴费单', [['用户号', 'NG-' + (h % 90000 + 10000)], ['期间', per], ['用气量', fmt(qty) + ' m³']]],
+    water: ['水费发票', [['户号', 'W-' + (h % 90000 + 10000)], ['期间', per], ['用水量', fmt(qty) + ' m³']]],
+    milk: ['奶台交售汇总单', [['牧场', farm], ['期间', per], ['交售量', fmtQ(qty) + ' 吨']]]
+  }[r.key === 'elec' && /\.(jpg|png)$/i.test(name) ? 'meter' : r.key] || ['业务单据', [['单位', farm], ['期间', per], ['数量', fmtQ(qty) + ' ' + r.unit]]]
+  r.ocr = [...(r.ocr || []).filter(o => o.file !== name), { file: name, doc: D[0], fields: D[1], qty, conf, ok: false }]
+}
+const ocrDev = o => evRow.value.value == null || !o.qty ? 0 : Math.abs(evRow.value.value - o.qty) / Math.abs(o.qty) * 100
+function useOcr(o) { evRow.value.value = +(+o.qty).toFixed(evRow.value.prec ?? 2); evRow.value.srcTag = '凭证识别'; ElMessage.success('已按凭证识别结果回填，原件已挂接为凭证') }
 function openEvid(r) { evRow.value = r; evidDlg.value = true }
 function saveDraft() {
   const at = new Date().toLocaleString('zh-CN', { hour12: false })
@@ -226,6 +250,7 @@ async function submit() {
 </script>
 <style scoped>
 .head{display:flex;justify-content:space-between;align-items:flex-start}
+.ocr{border:1px solid var(--c-line);border-radius:6px;padding:10px 12px;margin-top:12px}.ocr-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.ocr-t{width:100%;border-collapse:collapse;font-size:13px}.ocr-t td{border-bottom:1px solid var(--c-line);padding:5px 4px}.ocr-t td:first-child{color:var(--md-sub);width:30%}.ocr-f{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:13px}.good{color:var(--md-down)}.bad{color:var(--md-err-t)}
 .head h2{margin:0 0 6px;font-size:20px}
 .btns{margin-top:12px;display:flex;gap:4px;flex-wrap:wrap}
 .right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}

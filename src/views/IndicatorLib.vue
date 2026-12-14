@@ -81,7 +81,7 @@ const fw = ref('MD'), type = ref('定量'), kw = ref(''), topic = ref(null)
 const tree = indicatorTree
 const list = computed(() => indicators.filter(i => i.type === type.value && (!topic.value || i.topic === topic.value) && (!kw.value || (i.code + i.name).includes(kw.value)) && (fw.value === 'MD' || i.map.some(m => m.startsWith(fw.value === 'ISSB' ? 'IFRS' : fw.value)))))
 const cur = ref(indicators[4])
-const attrs = computed(() => { const c = cur.value; return [['指标编码', c.code], ['指标名称', c.name], ['所属指标域', ({ E: '环境', S: '社会', G: '治理' })[c.dim] + '—' + c.topic], ['定义与计算方法', c.method], ['计量单位与精度', c.unit + '，' + c.prec + ' 位小数'], ['组织边界', '集团全部牧场（运营控制权法）'], ['数据来源', c.src], ['责任部门与岗位', c.dept + ' / ' + c.owner], ['采集频次', c.freq], ['是否纳入鉴证', c.assure ? '是' : '否'], ['历史数据起始年度', c.start], ['关联因子', /GHG/.test(c.code) ? 'EF-ELE-001 / EF-ENT-001 / GWP-CH4' : '-'], ['指标负责人', c.owner]] })
+const attrs = computed(() => { const c = cur.value; return [['指标编码', c.code], ['指标名称', c.name], ['所属指标域', ({ E: '环境', S: '社会', G: '治理' })[c.dim] + '—' + c.topic], ['定义与计算方法', c.method], ['计量单位与精度', c.unit + '，' + c.prec + ' 位小数'], ['组织边界', '集团全部牧场（运营控制权法）'], ['数据来源', c.src], ['责任部门与岗位', c.dept + ' / ' + c.owner], ['采集频次', c.freq], ['审核链', c.freq === '年度' ? '集团职能部门填报 → 集团 ESG 部复核 → 锁定发布' : '牧场填报 → 运营中心审核 → 集团 ESG 部复核 → 锁定发布'], ['是否纳入鉴证', c.assure ? '是' : '否'], ['历史数据起始年度', c.start], ['关联因子', /GHG/.test(c.code) ? 'EF-ELE-001 / EF-ENT-001 / GWP-CH4' : '-'], ['指标负责人', c.owner]] })
 const custom = useList('custom-inds', []), chg = useList('ind-changes', [])
 indicators.push(...custom.filter(c => !indicators.some(i => i.code === c.code)))
 const chgOf = code => chg.filter(c => c.code === code)

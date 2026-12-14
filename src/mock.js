@@ -389,7 +389,8 @@ export const integrations = [
   { key: 'OA', name: '统一身份 / OA / 统一待办', icon: 'User', content: 'SSO 单点登录、组织人员、待办分发与回传', mode: 'OAuth2/SAML + REST', dir: 'IAM ⇄ ESG ⇄ OA', status: '正常', last: '2026-01-08 13:18', count: 6230, rate: 99.98, use: '统一身份、审批轨迹' },
   { key: 'ARC', name: '档案系统', icon: 'FolderOpened', content: '报告定稿、证据凭证、鉴证底稿归档', mode: '文件交换 + 回执', dir: 'ESG → 档案', status: '正常', last: '2026-01-07 22:00', count: 1290, rate: 100, use: '自动归档与全文检索' },
   { key: 'DD', name: '钉钉', icon: 'Iphone', content: '待办审批、消息推送、现场拍照取证', mode: '钉钉开放平台 · 事件回调', dir: 'ESG ⇄ 钉钉', status: '正常', last: '2026-01-08 13:20', count: 25871, rate: 99.9, use: 'PC/移动双向联动' },
-  { key: 'HERD', name: '牛群 / 奶台 / LIMS', icon: 'DataLine', content: '存栏结构、产奶量、乳成分、体细胞、菌落总数、用药与疾病记录', mode: '数据库视图 · 每日', dir: '牛群/奶台 → ESG', status: '正常', last: '2026-01-08 03:00', count: 36512, rate: 99.95, use: 'FPCM、品质与动物福利指标' }
+  { key: 'HERD', name: '牛群 / 奶台 / LIMS', icon: 'DataLine', content: '存栏结构、产奶量、乳成分、体细胞、菌落总数、用药与疾病记录', mode: '数据库视图 · 每日', dir: '牛群/奶台 → ESG', status: '正常', last: '2026-01-08 03:00', count: 36512, rate: 99.95, use: 'FPCM、品质与动物福利指标' },
+  { key: 'HR', name: '人力资源系统', icon: 'Avatar', content: '员工人数与结构、培训时长、工时与工伤记录、薪酬福利汇总', mode: 'REST API · 每日增量', dir: '人力 → ESG', status: '正常', last: '2026-01-08 02:30', count: 18406, rate: 99.98, use: '雇佣、培训、健康与安全指标' }
 ]
 
 export const roles = [

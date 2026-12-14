@@ -45,7 +45,7 @@ import { integrations, fmt } from '../mock'
 import { store } from '../store'
 import FormDialog from '../components/FormDialog.vue'
 import { useList, audit, nowStr } from '../crud'
-const left = integrations.slice(0, 4), right = integrations.slice(4)
+const left = integrations.slice(0, 5), right = integrations.slice(5)
 const cur = ref(integrations[1])
 const ms = ['指标引擎', '规则引擎', '核算引擎', '流程引擎', '报告引擎', '数据血缘引擎']
 const runs = useList('int-runs', [])
@@ -58,11 +58,11 @@ const logs = computed(() => [...runs.filter(r => r.key === cur.value.key),
 ].map(x => ({ ...x })))
 function sync() { const n = Math.round(cur.value.count / 400); runs.unshift({ key: cur.value.key, t: nowStr(), msg: `${cur.value.key} 手动触发增量同步`, n, ok: true }); cur.value.last = nowStr().slice(0, 16); audit('接口', `${cur.value.name} 手动同步`, '-', n + ' 条'); ElMessage.success(`${cur.value.name} 同步完成，接收 ${n} 条，已写入同步日志与审计日志`) }
 const cfgs = useList('int-cfg', {})
-const cfgOf = k => cfgs[k] || { url: { SRM: 'https://srm.md.local/api/v2', EAM: 'mq://eam.md.local/meter', ENV: 'tcp://env.md.local:6001', SAP: 'rfc://sap-prd/ZESG', OA: 'https://iam.md.local/oauth2', ARC: 'sftp://arc.md.local/esg', DD: 'https://oapi.dingtalk.com', HERD: 'jdbc:oracle://herd.md.local/HERD' }[k], auth: k === 'OA' ? 'OAuth2' : 'API Key + IP 白名单', cron: '0 2 * * *', retry: 3, map: '组织编码、牧场编码、指标编码按主数据映射表转换' }
+const cfgOf = k => cfgs[k] || { url: { SRM: 'https://srm.md.local/api/v2', EAM: 'mq://eam.md.local/meter', ENV: 'tcp://env.md.local:6001', SAP: 'rfc://sap-prd/ZESG', OA: 'https://iam.md.local/oauth2', ARC: 'sftp://arc.md.local/esg', DD: 'https://oapi.dingtalk.com', HERD: 'jdbc:oracle://herd.md.local/HERD', HR: 'https://hr.md.local/api/v1' }[k], auth: k === 'OA' ? 'OAuth2' : 'API Key + IP 白名单', cron: '0 2 * * *', retry: 3, map: '组织编码、牧场编码、指标编码按主数据映射表转换' }
 const cfgDlg = ref(false), docDlg = ref(false)
 const cfgFields = [{ k: 'url', label: '接口地址', required: true, full: true }, { k: 'auth', label: '认证方式', type: 'select', options: ['OAuth2', 'API Key + IP 白名单', 'SAML', '双向 TLS'] }, { k: 'cron', label: '同步频率', ph: 'cron 表达式' }, { k: 'retry', label: '失败重试次数', type: 'number' }, { k: 'map', label: '字段映射说明', type: 'textarea', rows: 2 }]
 function saveCfg(m) { cfgs[cur.value.key] = m; audit('配置变更', `${cur.value.name} 接口配置`); ElMessage.success('接口配置已保存，下次同步生效') }
-const docRows = computed(() => ({ SRM: [['GET', '/purchase/receipts?since=', '饲料入库单（物料编码、数量、牧场编码、日期）'], ['GET', '/stock/out?type=diesel', '柴油出库单'], ['GET', '/supplier/esg', '供应商ESG准入问卷结果']], EAM: [['SUB', 'meter.reading', '电/水/燃气表读数（15 分钟）'], ['SUB', 'pv.inverter', '光伏逆变器发电量']], ENV: [['HJ212', '2011/2051', '锅炉烟气 NOx、SO₂、烟尘实时与日均值']], SAP: [['RFC', 'ZESG_INVEST', '环保与ESG投入'], ['RFC', 'ZESG_POWER_INV', '电费发票']], OA: [['POST', '/todo/push', '推送待办'], ['POST', '/todo/done', '待办办结回传'], ['GET', '/org/sync', '组织人员同步']], ARC: [['PUT', '/archive/{docId}', '定稿与证据归档，返回档案号']], DD: [['POST', '/topapi/message/corpconversation', '工作通知'], ['CB', 'bpms_task_change', '审批回调']], HERD: [['VIEW', 'V_ESG_HERD_DAILY', '存栏结构'], ['VIEW', 'V_ESG_MILK_DAILY', '产奶量与乳成分']] }[cur.value.key] || []))
+const docRows = computed(() => ({ SRM: [['GET', '/purchase/receipts?since=', '饲料入库单（物料编码、数量、牧场编码、日期）'], ['GET', '/stock/out?type=diesel', '柴油出库单'], ['GET', '/supplier/esg', '供应商ESG准入问卷结果']], EAM: [['SUB', 'meter.reading', '电/水/燃气表读数（15 分钟）'], ['SUB', 'pv.inverter', '光伏逆变器发电量']], ENV: [['HJ212', '2011/2051', '锅炉烟气 NOx、SO₂、烟尘实时与日均值']], SAP: [['RFC', 'ZESG_INVEST', '环保与ESG投入'], ['RFC', 'ZESG_POWER_INV', '电费发票']], OA: [['POST', '/todo/push', '推送待办'], ['POST', '/todo/done', '待办办结回传'], ['GET', '/org/sync', '组织人员同步']], ARC: [['PUT', '/archive/{docId}', '定稿与证据归档，返回档案号']], DD: [['POST', '/topapi/message/corpconversation', '工作通知'], ['CB', 'bpms_task_change', '审批回调']], HERD: [['VIEW', 'V_ESG_HERD_DAILY', '存栏结构'], ['VIEW', 'V_ESG_MILK_DAILY', '产奶量与乳成分']], HR: [['GET', '/employees/summary?month=', '员工人数与结构'], ['GET', '/training/hours?month=', '培训时长'], ['GET', '/safety/incidents?month=', '工时与工伤记录']] }[cur.value.key] || []))
 </script>
 <style scoped>
 .arch{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:24px;align-items:center;padding:6px 10px}
