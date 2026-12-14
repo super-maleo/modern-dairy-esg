@@ -1,0 +1,1 @@
+import{Bt as e,ln as t}from"./vendor-CgkMADxy.js";import n from"./TaskFilling-DKjB5AXz.js";var r={__name:`CarbonFilling`,setup(r){return(r,i)=>(t(),e(n,{kind:`carbon`}))}};export{r as default};
